@@ -1,6 +1,6 @@
 from enum import Enum
 from tkinter import ttk, constants, StringVar
-
+from sovelluslogiikka import Summa, Erotus, Nollaus, Kumoa
 
 class Komento(Enum):
     SUMMA = 1
@@ -67,20 +67,6 @@ class Kayttoliittyma:
     def _suorita_komento(self, komento):
         komento_olio = self._komennot[komento]
         komento_olio.suorita()
-
-        try:
-            arvo = int(self._lue_syote())
-        except Exception:
-            pass
-
-        if komento == Komento.SUMMA:
-            self._sovelluslogiikka.plus(arvo)
-        elif komento == Komento.EROTUS:
-            self._sovelluslogiikka.miinus(arvo)
-        elif komento == Komento.NOLLAUS:
-            self._sovelluslogiikka.nollaa()
-        elif komento == Komento.KUMOA:
-            pass
 
         self._kumoa_painike["state"] = constants.NORMAL
 
