@@ -63,4 +63,3 @@ class Or:
         
         return False
 
-    
