@@ -1,6 +1,6 @@
 from enum import Enum
 from tkinter import ttk, constants, StringVar
-from sovelluslogiikka import Summa, Erotus, Nollaus, Kumoa
+from sovelluslogiikka import Summa, Erotus, Nollaus
 
 class Komento(Enum):
     SUMMA = 1
@@ -17,14 +17,14 @@ class Kayttoliittyma:
         self._komennot = {
             Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
             Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
-            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote)
+            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote)
         }
 
     def kaynnista(self):
         self._arvo_var = StringVar()
         self._arvo_var.set(self._sovelluslogiikka.arvo())
         self._syote_kentta = ttk.Entry(master=self._root)
+        self._edellinen_komento = 0
 
         tulos_teksti = ttk.Label(textvariable=self._arvo_var)
 
@@ -65,8 +65,14 @@ class Kayttoliittyma:
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
-        komento_olio = self._komennot[komento]
-        komento_olio.suorita()
+
+        if komento == Komento.KUMOA:
+            self._edellinen_komento.kumoa()
+
+        else:
+            komento_olio = self._komennot[komento]
+            self._edellinen_komento = self._komennot[komento]
+            komento_olio.suorita()
 
         self._kumoa_painike["state"] = constants.NORMAL
 
