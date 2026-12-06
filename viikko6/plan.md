@@ -1,4 +1,4 @@
-\### Tehtävä 7. Suunnittele ensin, toteuta sitten - Raportti
+### Tehtävä 7. Suunnittele ensin, toteuta sitten - Raportti
 
 
 
