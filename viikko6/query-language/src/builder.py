@@ -18,3 +18,9 @@ class QueryBuilder:
 
     def one_of(self, *matchers):
         return QueryBuilder(And(self._matcher, Or(*matchers)))
+
+    def all_of(self, *matchers):
+        return QueryBuilder(And(self._matcher, *matchers))
+
+    def not_(self, matcher):
+        return QueryBuilder(And(self._matcher, Not(matcher)))
