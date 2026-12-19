@@ -1,27 +1,92 @@
+from dataclasses import dataclass
+from typing import Literal
+
 from tuomari import Tuomari
 
 
+@dataclass(frozen=True)
+class EranTulos:
+    ekan_siirto: str
+    tokan_siirto: str
+    voittaja: Literal["eka", "toka", "tasapeli"]
+
+
 class KiviPaperiSakset:
+    def __init__(self, pelimuoto: str):
+        self.pelimuoto = pelimuoto
+        self.tuomari = Tuomari()
+        self.odottava_siirto: str | None = None
+        self.erat: list[EranTulos] = []
+
     def pelaa(self):
-        tuomari = Tuomari()
-
-        ekan_siirto = self._ensimmaisen_siirto()
-        tokan_siirto = self._toisen_siirto(ekan_siirto)
-
-        while self._onko_ok_siirto(ekan_siirto) and self._onko_ok_siirto(tokan_siirto):
-            tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
-            print(tuomari)
-
+        while True:
             ekan_siirto = self._ensimmaisen_siirto()
-            tokan_siirto = self._toisen_siirto(ekan_siirto)
+
+            if not self._onko_ok_siirto(ekan_siirto):
+                break
+
+            if self._toisen_pelaajan_siirto_on_ihminen():
+                tokan_siirto = self._toisen_siirto(ekan_siirto)
+                if not self._onko_ok_siirto(tokan_siirto):
+                    break
+                tulos = self.pelaa_siirto(ekan_siirto, tokan_siirto)
+            else:
+                tulos = self.pelaa_siirto(ekan_siirto)
+
+            if tulos is None:
+                break
+
+            if not self._toisen_pelaajan_siirto_on_ihminen():
+                print(f"Tietokone valitsi: {tulos.tokan_siirto}")
+            print(self.tuomari)
 
         print("Kiitos!")
-        print(tuomari)
+        print(self.tuomari)
+
+    def pelaa_siirto(self, siirto: str, toisen_siirto: str | None = None) -> EranTulos | None:
+        if not self._onko_ok_siirto(siirto):
+            raise ValueError("Valitse kivi, paperi tai sakset.")
+
+        if self._toisen_pelaajan_siirto_on_ihminen():
+            if toisen_siirto is not None:
+                ekan_siirto = siirto
+                toka_siirto = toisen_siirto
+            elif self.odottava_siirto is None:
+                self.odottava_siirto = siirto
+                return None
+            else:
+                ekan_siirto = self.odottava_siirto
+                toka_siirto = siirto
+        else:
+            if toisen_siirto is not None:
+                raise ValueError("Tässä pelimuodossa vastustajan siirto määräytyy pelissä.")
+            ekan_siirto = siirto
+            toka_siirto = self._toisen_siirto(ekan_siirto)
+
+        if not self._onko_ok_siirto(toka_siirto):
+            raise ValueError("Valitse kivi, paperi tai sakset.")
+
+        self.odottava_siirto = None
+        ekan_pisteet = self.tuomari.ekan_pisteet
+        tokan_pisteet = self.tuomari.tokan_pisteet
+        self.tuomari.kirjaa_siirto(ekan_siirto, toka_siirto)
+
+        if self.tuomari.ekan_pisteet > ekan_pisteet:
+            voittaja = "eka"
+        elif self.tuomari.tokan_pisteet > tokan_pisteet:
+            voittaja = "toka"
+        else:
+            voittaja = "tasapeli"
+
+        tulos = EranTulos(ekan_siirto, toka_siirto, voittaja)
+        self.erat.append(tulos)
+        return tulos
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")
 
-    # tämän metodin toteutus vaihtelee eri pelityypeissä
+    def _toisen_pelaajan_siirto_on_ihminen(self):
+        return False
 
     def _toisen_siirto(self, ensimmaisen_siirto):
         raise Exception("Tämä metodi pitää korvata aliluokassa")
