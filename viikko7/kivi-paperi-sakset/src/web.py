@@ -108,17 +108,27 @@ def _sivu(istunto: SelainIstunto, virhe: str | None = None) -> str:
             ]
         )
 
-        if peli.pelimuoto == "a" and peli.odottava_siirto is not None:
-            osat.append(f"<p>{toka_nimi}, valitse siirtosi.</p>")
+        if peli.onko_paattynyt:
+            if peli.pelimuoto == "a":
+                voittajan_nimi = "Pelaaja 1" if peli.voittaja == "eka" else "Pelaaja 2"
+                lopputulos = f"{voittajan_nimi} voitti pelin viidellä voitolla."
+            elif peli.voittaja == "eka":
+                lopputulos = "Voitit pelin viidellä voitolla!"
+            else:
+                lopputulos = "Tietokone voitti pelin viidellä voitolla."
+            osat.append(f'<p class="notice" role="status">{lopputulos}</p>')
         else:
-            osat.append("<p>Valitse siirtosi.</p>")
+            if peli.pelimuoto == "a" and peli.odottava_siirto is not None:
+                osat.append(f"<p>{toka_nimi}, valitse siirtosi.</p>")
+            else:
+                osat.append("<p>Valitse siirtosi.</p>")
 
-        osat.append('<form method="post" action="/siirto" class="moves">')
-        for siirto, nimi in SIIRROT.items():
-            osat.append(
-                f'<button type="submit" name="siirto" value="{siirto}">{nimi}</button>'
-            )
-        osat.append("</form>")
+            osat.append('<form method="post" action="/siirto" class="moves">')
+            for siirto, nimi in SIIRROT.items():
+                osat.append(
+                    f'<button type="submit" name="siirto" value="{siirto}">{nimi}</button>'
+                )
+            osat.append("</form>")
 
         osat.extend(
             [

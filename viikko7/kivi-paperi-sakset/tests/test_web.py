@@ -47,6 +47,28 @@ class PelirajapintaTest(unittest.TestCase):
         self.assertEqual(tulos.voittaja, "eka")
         self.assertEqual(peli.tuomari.ekan_pisteet, 1)
 
+    def test_peli_paattyy_ensimmaisen_pelaajan_viidenteen_voittoon(self):
+        peli = luo_peli("a")
+
+        for _ in range(5):
+            peli.pelaa_siirto("k", "s")
+
+        self.assertTrue(peli.onko_paattynyt)
+        self.assertEqual(peli.voittaja, "eka")
+        self.assertEqual(peli.tuomari.ekan_pisteet, 5)
+        with self.assertRaisesRegex(ValueError, "Peli on jo päättynyt"):
+            peli.pelaa_siirto("k", "s")
+
+    def test_peli_paattyy_myos_toisen_pelaajan_viidenteen_voittoon(self):
+        peli = luo_peli("a")
+
+        for _ in range(5):
+            peli.pelaa_siirto("s", "k")
+
+        self.assertTrue(peli.onko_paattynyt)
+        self.assertEqual(peli.voittaja, "toka")
+        self.assertEqual(peli.tuomari.tokan_pisteet, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -54,6 +54,22 @@ Invalid Move Does Not Change The Score
     Should Contain    ${response.text}    Valitse kivi, paperi tai sakset.
     Should Contain    ${response.text}    Pelitilanne: 0 - 0
 
+Game Ends After Five Wins
+    Start Game    b
+    @{winning_moves}=    Create List    s    k    p    s    k
+    FOR    ${move}    IN    @{winning_moves}
+        Submit Move    ${move}
+    END
+    ${finished_game}=    GET On Session    kps    /
+    Should Contain    ${finished_game.text}    Pelitilanne: 5 - 0
+    Should Contain    ${finished_game.text}    Voitit pelin viidellä voitolla!
+    Should Not Contain    ${finished_game.text}    action="/siirto"
+
+    Submit Move    k
+    ${unchanged_game}=    GET On Session    kps    /
+    Should Contain    ${unchanged_game.text}    Peli on jo päättynyt.
+    Should Contain    ${unchanged_game.text}    Pelitilanne: 5 - 0
+
 *** Keywords ***
 Start Web Application
     ${process}=    Start Process    uv    run    python    src/web.py    --port    ${PORT}

@@ -12,6 +12,8 @@ class EranTulos:
 
 
 class KiviPaperiSakset:
+    VOITTOJEN_MAARA = 5
+
     def __init__(self, pelimuoto: str):
         self.pelimuoto = pelimuoto
         self.tuomari = Tuomari()
@@ -19,7 +21,7 @@ class KiviPaperiSakset:
         self.erat: list[EranTulos] = []
 
     def pelaa(self):
-        while True:
+        while not self.onko_paattynyt:
             ekan_siirto = self._ensimmaisen_siirto()
 
             if not self._onko_ok_siirto(ekan_siirto):
@@ -40,10 +42,22 @@ class KiviPaperiSakset:
                 print(f"Tietokone valitsi: {tulos.tokan_siirto}")
             print(self.tuomari)
 
+        if self.voittaja is not None:
+            if self.pelimuoto == "a":
+                voittajan_nimi = "Pelaaja 1" if self.voittaja == "eka" else "Pelaaja 2"
+                print(f"{voittajan_nimi} voitti pelin viidellä voitolla!")
+            elif self.voittaja == "eka":
+                print("Voitit pelin viidellä voitolla!")
+            else:
+                print("Tietokone voitti pelin viidellä voitolla.")
+
         print("Kiitos!")
         print(self.tuomari)
 
     def pelaa_siirto(self, siirto: str, toisen_siirto: str | None = None) -> EranTulos | None:
+        if self.onko_paattynyt:
+            raise ValueError("Peli on jo päättynyt.")
+
         if not self._onko_ok_siirto(siirto):
             raise ValueError("Valitse kivi, paperi tai sakset.")
 
@@ -81,6 +95,18 @@ class KiviPaperiSakset:
         tulos = EranTulos(ekan_siirto, toka_siirto, voittaja)
         self.erat.append(tulos)
         return tulos
+
+    @property
+    def voittaja(self) -> Literal["eka", "toka"] | None:
+        if self.tuomari.ekan_pisteet >= self.VOITTOJEN_MAARA:
+            return "eka"
+        if self.tuomari.tokan_pisteet >= self.VOITTOJEN_MAARA:
+            return "toka"
+        return None
+
+    @property
+    def onko_paattynyt(self) -> bool:
+        return self.voittaja is not None
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")
