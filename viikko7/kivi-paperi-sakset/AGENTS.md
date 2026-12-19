@@ -21,4 +21,5 @@
 ## Tarkistus
 
 - Aja testit komennolla `uv run python -m unittest discover -s tests`.
+- Aja web-käyttöliittymän Robot Framework -testit komennolla `uv run robot tests/robot`.
 - Testaa käyttöliittymä tarvittaessa käynnistämällä se komennolla `uv run python src/web.py` ja tarkistamalla selainkäyttö.
