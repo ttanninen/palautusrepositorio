@@ -1,5 +1,6 @@
 from tuomari import Tuomari
 
+
 class KiviPaperiSakset:
     def pelaa(self):
         tuomari = Tuomari()
@@ -21,7 +22,7 @@ class KiviPaperiSakset:
         return input("Ensimmäisen pelaajan siirto: ")
 
     # tämän metodin toteutus vaihtelee eri pelityypeissä
-    
+
     def _toisen_siirto(self, ensimmaisen_siirto):
         raise Exception("Tämä metodi pitää korvata aliluokassa")
 

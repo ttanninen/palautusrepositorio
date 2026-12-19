@@ -1,6 +1,7 @@
 from tekoaly import Tekoaly
 from kps_pelaa import KiviPaperiSakset
 
+
 class KPSTekoaly(KiviPaperiSakset):
     def __init__(self):
         self.tekoaly = Tekoaly()

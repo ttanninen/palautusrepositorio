@@ -9,6 +9,6 @@ class KPSParempiTekoaly(KiviPaperiSakset):
     def _toisen_siirto(self, ensimmaisen_siirto):
         tokan_siirto = self.tekoaly.anna_siirto()
         self.tekoaly.aseta_siirto(ensimmaisen_siirto)
-        
+
         print(f"Tietokone valitsi: {tokan_siirto}")
         return tokan_siirto
