@@ -67,7 +67,7 @@ def _sivu(istunto: SelainIstunto, virhe: str | None = None) -> str:
         "</head>",
         "<body><main>",
         "<h1>Kivi, paperi, sakset</h1>",
-        "<p>Valitse siirtosi ja pelaa tuttu peli selaimessa.</p>",
+        "<p>Valitse siirtosi ja VOITA!</p>",
     ]
 
     if ilmoitus:

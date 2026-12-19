@@ -1,0 +1,16 @@
+- main [ref=e2]:
+  - heading "Kivi, paperi, sakset" [level=1] [ref=e3]
+  - paragraph [ref=e4]: Valitse siirtosi ja VOITA!
+  - generic [ref=e5]:
+    - generic [ref=e6]: Valitse pelimuoto
+    - combobox "Valitse pelimuoto" [ref=e7]:
+      - option "Pelaaja vastaan pelaaja" [selected]
+      - option "Pelaaja vastaan tekoäly"
+      - option "Pelaaja vastaan parannettu tekoäly"
+    - generic [ref=e8]: Ensimmäisen pelaajan nimi
+    - textbox "Ensimmäisen pelaajan nimi" [required] [ref=e9]
+    - generic [ref=e10]:
+      - generic [ref=e11]: Toisen pelaajan nimi
+      - textbox "Toisen pelaajan nimi" [required] [ref=e12]
+    - paragraph [ref=e13]: Tekoälylle arvotaan nimi automaattisesti.
+    - button "Aloita peli" [ref=e14] [cursor=pointer]
