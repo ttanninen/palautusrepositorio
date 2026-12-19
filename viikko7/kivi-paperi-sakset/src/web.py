@@ -129,7 +129,7 @@ def _sivu(istunto: SelainIstunto, virhe: str | None = None) -> str:
             voittajan_nimi = eka_nimi if peli.voittaja == "eka" else toka_nimi
             osat.append(
                 '<p class="notice" role="status">'
-                f"{escape(voittajan_nimi)} voitti pelin viidellä voitolla.</p>"
+                f"{escape(voittajan_nimi)} voitti pelin.</p>"
             )
         else:
             if peli.pelimuoto == "a" and peli.odottava_siirto is not None:

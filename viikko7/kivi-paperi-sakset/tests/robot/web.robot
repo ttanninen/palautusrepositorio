@@ -57,21 +57,38 @@ Invalid Move Does Not Change The Score
     Should Contain    ${response.text}    Valitse kivi, paperi tai sakset.
     Should Contain    ${response.text}    Pelitilanne: 0 - 0
 
-Game Ends After Five Wins
+Game Ends After Three Wins With A Two-Point Lead
     Start Game    b
-    @{winning_moves}=    Create List    s    k    p    s    k
+    @{winning_moves}=    Create List    s    k    p
     FOR    ${move}    IN    @{winning_moves}
         Submit Move    ${move}
     END
     ${finished_game}=    GET On Session    kps    /
-    Should Contain    ${finished_game.text}    Pelitilanne: 5 - 0
-    Should Contain    ${finished_game.text}    Testaaja voitti pelin viidellä voitolla.
+    Should Contain    ${finished_game.text}    Pelitilanne: 3 - 0
+    Should Contain    ${finished_game.text}    Testaaja voitti pelin.
     Should Not Contain    ${finished_game.text}    action="/siirto"
 
     Submit Move    k
     ${unchanged_game}=    GET On Session    kps    /
     Should Contain    ${unchanged_game.text}    Peli on jo päättynyt.
-    Should Contain    ${unchanged_game.text}    Pelitilanne: 5 - 0
+    Should Contain    ${unchanged_game.text}    Pelitilanne: 3 - 0
+
+Game Continues Until The Two-Point Lead
+    Start Game    a
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    Play Round    s    k
+    Play Round    k    s
+    ${close_game}=    GET On Session    kps    /
+    Should Contain    ${close_game.text}    Pelitilanne: 3 - 2
+    Should Contain    ${close_game.text}    action="/siirto"
+
+    Play Round    k    s
+    ${finished_game}=    GET On Session    kps    /
+    Should Contain    ${finished_game.text}    Pelitilanne: 4 - 2
+    Should Contain    ${finished_game.text}    Testaaja voitti pelin.
+    Should Not Contain    ${finished_game.text}    action="/siirto"
 
 Game Requires Both Player Names
     &{form}=    Create Dictionary    pelimuoto=a    ekan_nimi=Testaaja
@@ -125,3 +142,8 @@ Submit Move
     ${response}=    POST On Session    kps    /siirto    data=${form}
     ...    allow_redirects=${False}    expected_status=303
     Should Be Equal As Integers    ${response.status_code}    303
+
+Play Round
+    [Arguments]    ${first_move}    ${second_move}
+    Submit Move    ${first_move}
+    Submit Move    ${second_move}

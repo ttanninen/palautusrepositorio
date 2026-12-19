@@ -12,7 +12,7 @@ class EranTulos:
 
 
 class KiviPaperiSakset:
-    VOITTOJEN_MAARA = 5
+    VOITTOJEN_MAARA = 3
 
     def __init__(
         self,
@@ -52,11 +52,11 @@ class KiviPaperiSakset:
         if self.voittaja is not None:
             if self.pelimuoto == "a":
                 voittajan_nimi = "Pelaaja 1" if self.voittaja == "eka" else "Pelaaja 2"
-                print(f"{voittajan_nimi} voitti pelin viidellä voitolla!")
+                print(f"{voittajan_nimi} voitti pelin!")
             elif self.voittaja == "eka":
-                print("Voitit pelin viidellä voitolla!")
+                print("Voitit pelin!")
             else:
-                print("Tietokone voitti pelin viidellä voitolla.")
+                print("Tietokone voitti pelin.")
 
         print("Kiitos!")
         print(self.tuomari)
@@ -105,9 +105,9 @@ class KiviPaperiSakset:
 
     @property
     def voittaja(self) -> Literal["eka", "toka"] | None:
-        if self.tuomari.ekan_pisteet >= self.VOITTOJEN_MAARA:
+        if self.tuomari.ekan_pisteet >= self.VOITTOJEN_MAARA and self.tuomari.ekan_pisteet - self.tuomari.tokan_pisteet >= 2:
             return "eka"
-        if self.tuomari.tokan_pisteet >= self.VOITTOJEN_MAARA:
+        if self.tuomari.tokan_pisteet >= self.VOITTOJEN_MAARA and self.tuomari.tokan_pisteet - self.tuomari.ekan_pisteet >= 2:
             return "toka"
         return None
 

@@ -48,27 +48,54 @@ class PelirajapintaTest(unittest.TestCase):
         self.assertEqual(tulos.voittaja, "eka")
         self.assertEqual(peli.tuomari.ekan_pisteet, 1)
 
-    def test_peli_paattyy_ensimmaisen_pelaajan_viidenteen_voittoon(self):
+    def test_peli_paattyy_ensimmaisen_pelaajan_kolmenteen_voittoon_kun_johto_on_kaksi(self):
         peli = luo_peli("a")
 
-        for _ in range(5):
+        for _ in range(2):
             peli.pelaa_siirto("k", "s")
+
+        self.assertFalse(peli.onko_paattynyt)
+        peli.pelaa_siirto("k", "s")
 
         self.assertTrue(peli.onko_paattynyt)
         self.assertEqual(peli.voittaja, "eka")
-        self.assertEqual(peli.tuomari.ekan_pisteet, 5)
+        self.assertEqual(peli.tuomari.ekan_pisteet, 3)
         with self.assertRaisesRegex(ValueError, "Peli on jo päättynyt"):
             peli.pelaa_siirto("k", "s")
 
-    def test_peli_paattyy_myos_toisen_pelaajan_viidenteen_voittoon(self):
+    def test_peli_paattyy_myos_toisen_pelaajan_kolmenteen_voittoon(self):
         peli = luo_peli("a")
+        peli.pelaa_siirto("k", "s")
 
-        for _ in range(5):
+        for _ in range(2):
             peli.pelaa_siirto("s", "k")
+
+        self.assertFalse(peli.onko_paattynyt)
+        peli.pelaa_siirto("s", "k")
 
         self.assertTrue(peli.onko_paattynyt)
         self.assertEqual(peli.voittaja, "toka")
-        self.assertEqual(peli.tuomari.tokan_pisteet, 5)
+        self.assertEqual(peli.tuomari.ekan_pisteet, 1)
+        self.assertEqual(peli.tuomari.tokan_pisteet, 3)
+
+    def test_kolmen_voiton_johdolla_yhdella_pisteella_peli_jatkuu(self):
+        peli = luo_peli("a")
+
+        peli.pelaa_siirto("k", "s")
+        peli.pelaa_siirto("s", "k")
+        peli.pelaa_siirto("k", "s")
+        peli.pelaa_siirto("s", "k")
+        peli.pelaa_siirto("k", "s")
+
+        self.assertEqual(peli.tuomari.ekan_pisteet, 3)
+        self.assertEqual(peli.tuomari.tokan_pisteet, 2)
+        self.assertFalse(peli.onko_paattynyt)
+
+        peli.pelaa_siirto("k", "s")
+
+        self.assertEqual(peli.tuomari.ekan_pisteet, 4)
+        self.assertEqual(peli.voittaja, "eka")
+        self.assertTrue(peli.onko_paattynyt)
 
     def test_tekoaly_saa_satunnaisen_nimen_kahdestakymmenesta_nimesta(self):
         self.assertEqual(len(TEKOALYN_NIMET), 20)
