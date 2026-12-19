@@ -88,20 +88,37 @@ def _sivu(istunto: SelainIstunto, virhe: str | None = None) -> str:
         osat.extend(
             [
                 "</select>",
+                '<label for="ekan_nimi">Ensimmäisen pelaajan nimi</label>',
+                '<input id="ekan_nimi" name="ekan_nimi" type="text" required>',
+                '<div id="toinen-pelaaja">',
+                '<label for="tokan_nimi">Toisen pelaajan nimi</label>',
+                '<input id="tokan_nimi" name="tokan_nimi" type="text">',
+                "</div>",
+                '<p id="tekoaly-huomio">Tekoälylle arvotaan nimi automaattisesti.</p>',
                 '<button type="submit">Aloita peli</button>',
                 "</form>",
+                "<script>",
+                'const pelimuoto = document.getElementById("pelimuoto");',
+                'const toinenPelaaja = document.getElementById("toinen-pelaaja");',
+                'const tokanNimi = document.getElementById("tokan_nimi");',
+                "function paivitaNimikentat() {",
+                '  const kaksinpeli = pelimuoto.value === "a";',
+                "  toinenPelaaja.hidden = !kaksinpeli;",
+                "  tokanNimi.required = kaksinpeli;",
+                "}",
+                'pelimuoto.addEventListener("change", paivitaNimikentat);',
+                "paivitaNimikentat();",
+                "</script>",
             ]
         )
     else:
         peli = istunto.peli
-        eka_nimi, toka_nimi = (
-            ("Pelaaja 1", "Pelaaja 2")
-            if peli.pelimuoto == "a"
-            else ("Sinä", "Tietokone")
-        )
+        eka_nimi = peli.ekan_nimi
+        toka_nimi = peli.tokan_nimi
         osat.extend(
             [
                 f"<h2>{escape(PELIMUODOT[peli.pelimuoto])}</h2>",
+                f"<p>{escape(eka_nimi)} vastaan {escape(toka_nimi)}</p>",
                 '<p class="score">Pelitilanne: '
                 f"{peli.tuomari.ekan_pisteet} - {peli.tuomari.tokan_pisteet}"
                 f" &nbsp; Tasapelit: {peli.tuomari.tasapelit}</p>",
@@ -109,19 +126,16 @@ def _sivu(istunto: SelainIstunto, virhe: str | None = None) -> str:
         )
 
         if peli.onko_paattynyt:
-            if peli.pelimuoto == "a":
-                voittajan_nimi = "Pelaaja 1" if peli.voittaja == "eka" else "Pelaaja 2"
-                lopputulos = f"{voittajan_nimi} voitti pelin viidellä voitolla."
-            elif peli.voittaja == "eka":
-                lopputulos = "Voitit pelin viidellä voitolla!"
-            else:
-                lopputulos = "Tietokone voitti pelin viidellä voitolla."
-            osat.append(f'<p class="notice" role="status">{lopputulos}</p>')
+            voittajan_nimi = eka_nimi if peli.voittaja == "eka" else toka_nimi
+            osat.append(
+                '<p class="notice" role="status">'
+                f"{escape(voittajan_nimi)} voitti pelin viidellä voitolla.</p>"
+            )
         else:
             if peli.pelimuoto == "a" and peli.odottava_siirto is not None:
-                osat.append(f"<p>{toka_nimi}, valitse siirtosi.</p>")
+                osat.append(f"<p>{escape(toka_nimi)}, valitse siirtosi.</p>")
             else:
-                osat.append("<p>Valitse siirtosi.</p>")
+                osat.append(f"<p>{escape(eka_nimi)}, valitse siirtosi.</p>")
 
             osat.append('<form method="post" action="/siirto" class="moves">')
             for siirto, nimi in SIIRROT.items():
@@ -149,8 +163,8 @@ def _sivu(istunto: SelainIstunto, virhe: str | None = None) -> str:
                     tulos = f"{toka_nimi} voitti"
                 osat.append(
                     "<li>"
-                    f"{eka_nimi}: {SIIRROT[era.ekan_siirto]} — "
-                    f"{toka_nimi}: {SIIRROT[era.tokan_siirto]}. {tulos}."
+                    f"{escape(eka_nimi)}: {SIIRROT[era.ekan_siirto]} — "
+                    f"{escape(toka_nimi)}: {SIIRROT[era.tokan_siirto]}. {escape(tulos)}."
                     "</li>"
                 )
             osat.append("</ol>")
@@ -229,12 +243,19 @@ class KPSHandler(BaseHTTPRequestHandler):
                 if pelimuoto not in PELIMUODOT:
                     istunto.viesti = "Valitse jokin tarjolla olevista pelimuodoista."
                 else:
-                    peli = luo_peli(pelimuoto)
-                    if peli is None:
-                        istunto.viesti = "Tuntematon pelimuoto."
+                    ekan_nimi = tiedot.get("ekan_nimi", [""])[0].strip()
+                    tokan_nimi = tiedot.get("tokan_nimi", [""])[0].strip()
+                    if not ekan_nimi:
+                        istunto.viesti = "Syötä ensimmäisen pelaajan nimi."
+                    elif pelimuoto == "a" and not tokan_nimi:
+                        istunto.viesti = "Syötä toisen pelaajan nimi."
                     else:
-                        istunto.peli = peli
-                        istunto.viesti = "Peli aloitettu."
+                        peli = luo_peli(pelimuoto, ekan_nimi, tokan_nimi)
+                        if peli is None:
+                            istunto.viesti = "Tuntematon pelimuoto."
+                        else:
+                            istunto.peli = peli
+                            istunto.viesti = "Peli aloitettu."
             elif self.path == "/uusi":
                 istunto.peli = None
                 istunto.viesti = "Valitse pelimuoto aloittaaksesi uuden pelin."
@@ -249,21 +270,13 @@ class KPSHandler(BaseHTTPRequestHandler):
                         istunto.viesti = str(virhe)
                     else:
                         if tulos is None:
-                            istunto.viesti = "Ensimmäisen pelaajan siirto tallennettu."
+                            istunto.viesti = f"{istunto.peli.ekan_nimi}: siirto tallennettu."
                         elif tulos.voittaja == "tasapeli":
                             istunto.viesti = "Erä päättyi tasapeliin."
                         elif tulos.voittaja == "eka":
-                            istunto.viesti = (
-                                "Pelaaja 1 voitti erän."
-                                if istunto.peli.pelimuoto == "a"
-                                else "Voitit erän!"
-                            )
+                            istunto.viesti = f"{istunto.peli.ekan_nimi} voitti erän!"
                         else:
-                            istunto.viesti = (
-                                "Pelaaja 2 voitti erän."
-                                if istunto.peli.pelimuoto == "a"
-                                else "Tietokone voitti erän."
-                            )
+                            istunto.viesti = f"{istunto.peli.tokan_nimi} voitti erän!"
             else:
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return

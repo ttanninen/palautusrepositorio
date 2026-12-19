@@ -1,10 +1,11 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from pelitehdas import luo_peli
+from pelitehdas import TEKOALYN_NIMET, luo_peli
 
 
 class PelirajapintaTest(unittest.TestCase):
@@ -68,6 +69,14 @@ class PelirajapintaTest(unittest.TestCase):
         self.assertTrue(peli.onko_paattynyt)
         self.assertEqual(peli.voittaja, "toka")
         self.assertEqual(peli.tuomari.tokan_pisteet, 5)
+
+    def test_tekoaly_saa_satunnaisen_nimen_kahdestakymmenesta_nimesta(self):
+        self.assertEqual(len(TEKOALYN_NIMET), 20)
+        with patch("pelitehdas.choice", return_value="Kivi-Kalle"):
+            peli = luo_peli("b", "Testaaja")
+
+        self.assertEqual(peli.ekan_nimi, "Testaaja")
+        self.assertEqual(peli.tokan_nimi, "Kivi-Kalle")
 
 
 if __name__ == "__main__":

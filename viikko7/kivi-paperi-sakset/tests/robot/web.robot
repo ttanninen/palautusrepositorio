@@ -18,34 +18,37 @@ Front Page Lists All Game Modes
     Should Contain    ${response.text}    Pelaaja vastaan pelaaja
     Should Contain    ${response.text}    Pelaaja vastaan tekoäly
     Should Contain    ${response.text}    Pelaaja vastaan parannettu tekoäly
+    Should Contain    ${response.text}    ekan_nimi
+    Should Contain    ${response.text}    tokan_nimi
+    Should Contain    ${response.text}    Tekoälylle arvotaan nimi automaattisesti.
 
 AI Game Records The Round
     Start Game    b
     Submit Move    k
     ${response}=    GET On Session    kps    /
     Should Contain    ${response.text}    Pelitilanne: 0 - 1
-    Should Contain    ${response.text}    Sinä: Kivi
-    Should Contain    ${response.text}    Tietokone: Paperi
+    Should Contain    ${response.text}    Testaaja: Kivi
+    Should Contain    ${response.text}    Paperi
 
 Improved AI Game Records The Round
     Start Game    c
     Submit Move    p
     ${response}=    GET On Session    kps    /
     Should Contain    ${response.text}    Pelitilanne: 1 - 0
-    Should Contain    ${response.text}    Sinä: Paperi
-    Should Contain    ${response.text}    Tietokone: Kivi
+    Should Contain    ${response.text}    Testaaja: Paperi
+    Should Contain    ${response.text}    Kivi
 
 Player Versus Player Waits For Both Moves
     Start Game    a
     Submit Move    k
     ${first_move}=    GET On Session    kps    /
     Should Contain    ${first_move.text}    Pelitilanne: 0 - 0
-    Should Contain    ${first_move.text}    Pelaaja 2, valitse siirtosi.
+    Should Contain    ${first_move.text}    Vastustaja, valitse siirtosi.
 
     Submit Move    s
     ${completed_round}=    GET On Session    kps    /
     Should Contain    ${completed_round.text}    Pelitilanne: 1 - 0
-    Should Contain    ${completed_round.text}    Pelaaja 1 voitti
+    Should Contain    ${completed_round.text}    Testaaja voitti erän!
 
 Invalid Move Does Not Change The Score
     Start Game    b
@@ -62,13 +65,30 @@ Game Ends After Five Wins
     END
     ${finished_game}=    GET On Session    kps    /
     Should Contain    ${finished_game.text}    Pelitilanne: 5 - 0
-    Should Contain    ${finished_game.text}    Voitit pelin viidellä voitolla!
+    Should Contain    ${finished_game.text}    Testaaja voitti pelin viidellä voitolla.
     Should Not Contain    ${finished_game.text}    action="/siirto"
 
     Submit Move    k
     ${unchanged_game}=    GET On Session    kps    /
     Should Contain    ${unchanged_game.text}    Peli on jo päättynyt.
     Should Contain    ${unchanged_game.text}    Pelitilanne: 5 - 0
+
+Game Requires Both Player Names
+    &{form}=    Create Dictionary    pelimuoto=a    ekan_nimi=Testaaja
+    ${response}=    POST On Session    kps    /aloita    data=${form}
+    ...    allow_redirects=${False}    expected_status=303
+    ${page}=    GET On Session    kps    /
+    Should Contain    ${page.text}    Syötä toisen pelaajan nimi.
+    Should Not Contain    ${page.text}    Pelitilanne:
+
+Player Name Is Escaped In The Game Page
+    ${unsafe_name}=    Set Variable    <script>alert(1)</script>
+    &{form}=    Create Dictionary    pelimuoto=b    ekan_nimi=${unsafe_name}
+    ${response}=    POST On Session    kps    /aloita    data=${form}
+    ...    allow_redirects=${False}    expected_status=303
+    ${page}=    GET On Session    kps    /
+    Should Contain    ${page.text}    &lt;script&gt;alert(1)&lt;/script&gt;
+    Should Not Contain    ${page.text}    <script>alert(1)</script>
 
 *** Keywords ***
 Start Web Application
@@ -90,7 +110,11 @@ Check Web Application
 
 Start Game
     [Arguments]    ${game_mode}
-    &{form}=    Create Dictionary    pelimuoto=${game_mode}
+    IF    $game_mode == "a"
+        &{form}=    Create Dictionary    pelimuoto=${game_mode}    ekan_nimi=Testaaja    tokan_nimi=Vastustaja
+    ELSE
+        &{form}=    Create Dictionary    pelimuoto=${game_mode}    ekan_nimi=Testaaja
+    END
     ${response}=    POST On Session    kps    /aloita    data=${form}
     ...    allow_redirects=${False}    expected_status=303
     Should Be Equal As Integers    ${response.status_code}    303

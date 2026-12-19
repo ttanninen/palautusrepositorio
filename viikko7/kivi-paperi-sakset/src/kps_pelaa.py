@@ -14,8 +14,15 @@ class EranTulos:
 class KiviPaperiSakset:
     VOITTOJEN_MAARA = 5
 
-    def __init__(self, pelimuoto: str):
+    def __init__(
+        self,
+        pelimuoto: str,
+        ekan_nimi: str = "Pelaaja 1",
+        tokan_nimi: str = "Pelaaja 2",
+    ):
         self.pelimuoto = pelimuoto
+        self.ekan_nimi = ekan_nimi
+        self.tokan_nimi = tokan_nimi
         self.tuomari = Tuomari()
         self.odottava_siirto: str | None = None
         self.erat: list[EranTulos] = []
@@ -109,7 +116,7 @@ class KiviPaperiSakset:
         return self.voittaja is not None
 
     def _ensimmaisen_siirto(self):
-        return input("Ensimmäisen pelaajan siirto: ")
+        return input(f"{self.ekan_nimi}, siirtosi: ")
 
     def _toisen_pelaajan_siirto_on_ihminen(self):
         return False
