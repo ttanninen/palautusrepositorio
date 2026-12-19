@@ -27,40 +27,6 @@ class KiviPaperiSakset:
         self.odottava_siirto: str | None = None
         self.erat: list[EranTulos] = []
 
-    def pelaa(self):
-        while not self.onko_paattynyt:
-            ekan_siirto = self._ensimmaisen_siirto()
-
-            if not self._onko_ok_siirto(ekan_siirto):
-                break
-
-            if self._toisen_pelaajan_siirto_on_ihminen():
-                tokan_siirto = self._toisen_siirto(ekan_siirto)
-                if not self._onko_ok_siirto(tokan_siirto):
-                    break
-                tulos = self.pelaa_siirto(ekan_siirto, tokan_siirto)
-            else:
-                tulos = self.pelaa_siirto(ekan_siirto)
-
-            if tulos is None:
-                break
-
-            if not self._toisen_pelaajan_siirto_on_ihminen():
-                print(f"Tietokone valitsi: {tulos.tokan_siirto}")
-            print(self.tuomari)
-
-        if self.voittaja is not None:
-            if self.pelimuoto == "a":
-                voittajan_nimi = "Pelaaja 1" if self.voittaja == "eka" else "Pelaaja 2"
-                print(f"{voittajan_nimi} voitti pelin!")
-            elif self.voittaja == "eka":
-                print("Voitit pelin!")
-            else:
-                print("Tietokone voitti pelin.")
-
-        print("Kiitos!")
-        print(self.tuomari)
-
     def pelaa_siirto(self, siirto: str, toisen_siirto: str | None = None) -> EranTulos | None:
         if self.onko_paattynyt:
             raise ValueError("Peli on jo päättynyt.")
@@ -114,9 +80,6 @@ class KiviPaperiSakset:
     @property
     def onko_paattynyt(self) -> bool:
         return self.voittaja is not None
-
-    def _ensimmaisen_siirto(self):
-        return input(f"{self.ekan_nimi}, siirtosi: ")
 
     def _toisen_pelaajan_siirto_on_ihminen(self):
         return False

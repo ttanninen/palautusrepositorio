@@ -7,6 +7,3 @@ class KPSPelaajaVsPelaaja(KiviPaperiSakset):
 
     def _toisen_pelaajan_siirto_on_ihminen(self):
         return True
-
-    def _toisen_siirto(self, ensimmaisen_siirto):
-        return input(f"{self.tokan_nimi}, siirtosi: ")
