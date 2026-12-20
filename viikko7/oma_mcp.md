@@ -1,4 +1,4 @@
-\# Viikko 7: 7. Oma MCP-palvelin
+# Viikko 7: 7. Oma MCP-palvelin
 
 
 
